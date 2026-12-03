@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layered QR generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app">
+    <aside class="panel">
+      <header>
+        <p class="eyebrow">QR TOOL</p>
+        <h1>Layered QR generator</h1>
+        <p class="intro">Configure the near- and far-distance QR layers, then regenerate the image.</p>
+      </header>
+
+      <form id="settings-form">
+        <section class="field-group">
+          <h2>General</h2>
+          <label class="field">
+            <span>Sector pixel size <small>positive odd integer</small></span>
+            <input id="sector_size" type="number" min="1" step="2" value="{{ defaults.sector_size }}" required>
+          </label>
+        </section>
+
+        <section class="field-group">
+          <h2>Near QR</h2>
+          <label class="field">
+            <span>QR data</span>
+            <input id="near_data" type="text" value="{{ defaults.near_data }}" required>
+          </label>
+          <label class="field">
+            <span>Error correction</span>
+            <select id="near_ec">
+              <option value="1" selected>L — Low</option>
+              <option value="0">M — Medium</option>
+              <option value="3">Q — Quartile</option>
+              <option value="2">H — High</option>
+            </select>
+          </label>
+          <div class="range-field">
+            <label for="near_dark">Dark colour <output id="near_dark_value">0.00</output></label>
+            <input id="near_dark" type="range" min="0" max="1" step="0.01" value="{{ defaults.near_dark }}">
+            <div class="range-labels"><span>Black</span><span>White</span></div>
+          </div>
+          <div class="range-field">
+            <label for="near_light">Light colour <output id="near_light_value">0.80</output></label>
+            <input id="near_light" type="range" min="0" max="1" step="0.01" value="{{ defaults.near_light }}">
+            <div class="range-labels"><span>Black</span><span>White</span></div>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <h2>Far QR</h2>
+          <label class="field">
+            <span>QR data</span>
+            <input id="far_data" type="text" value="{{ defaults.far_data }}" required>
+          </label>
+          <label class="field">
+            <span>Error correction</span>
+            <select id="far_ec">
+              <option value="1">L — Low</option>
+              <option value="0">M — Medium</option>
+              <option value="3">Q — Quartile</option>
+              <option value="2" selected>H — High</option>
+            </select>
+          </label>
+          <div class="range-field">
+            <label for="far_dark">Dark colour <output id="far_dark_value">0.00</output></label>
+            <input id="far_dark" type="range" min="0" max="1" step="0.01" value="{{ defaults.far_dark }}">
+            <div class="range-labels"><span>Black</span><span>White</span></div>
+          </div>
+          <div class="range-field">
+            <label for="far_light">Light colour <output id="far_light_value">1.00</output></label>
+            <input id="far_light" type="range" min="0" max="1" step="0.01" value="{{ defaults.far_light }}">
+            <div class="range-labels"><span>Black</span><span>White</span></div>
+          </div>
+        </section>
+
+        <p id="error" class="error" role="alert" hidden></p>
+        <button id="generate" type="submit">Regenerate <span aria-hidden="true">↗</span></button>
+      </form>
+    </aside>
+
+    <section class="preview">
+      <div class="preview-heading">
+        <div>
+          <p class="eyebrow">OUTPUT</p>
+          <h2>Generated QR code</h2>
+        </div>
+        <a id="download" class="download disabled" href="#" download="out_qr.png" aria-disabled="true">Download PNG ↓</a>
+      </div>
+      <div class="image-stage">
+        <div id="placeholder" class="placeholder">
+          <div class="placeholder-mark">▦</div>
+          <p>Your generated QR code will appear here.</p>
+        </div>
+        <img id="qr-image" alt="Generated layered QR code" hidden>
+      </div>
+      <p id="status" class="status">Ready to generate.</p>
+      <p id="versions" class="versions"></p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
