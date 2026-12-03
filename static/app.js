@@ -69,7 +69,7 @@ form.addEventListener("submit", async (event) => {
     const nearVersion = response.headers.get("X-Near-Version");
     const farVersion = response.headers.get("X-Far-Version");
     const finalVersion = response.headers.get("X-Final-Version");
-    versionsText.textContent = `Near version: ${nearVersion} · Far version: ${farVersion} · Shared final version: ${finalVersion}`;
+    versionsText.textContent = `Near-view QR version: ${nearVersion} · Far-view QR version: ${farVersion} · Shared final version: ${finalVersion}`;
     statusText.textContent = "QR code generated successfully.";
   } catch (error) {
     errorBox.textContent = error.message;

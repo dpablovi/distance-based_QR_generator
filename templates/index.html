@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Layered QR generator</title>
+  <title>Distance-based QR generator</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main class="app">
     <aside class="panel">
       <header>
-        <p class="eyebrow">QR TOOL</p>
-        <h1>Layered QR generator</h1>
-        <p class="intro">Configure the near- and far-distance QR layers, then regenerate the image.</p>
+        <!-- <p class="eyebrow">QR TOOL</p> -->
+        <h1>Distance-based QR generator</h1>
+        <p class="intro">Set the QRs content, adjust the layers, and regenerate the image.</p>
       </header>
 
       <form id="settings-form">
         <section class="field-group">
           <h2>General</h2>
           <label class="field">
-            <span>Sector pixel size <small>positive odd integer</small></span>
-            <input id="sector_size" type="number" min="1" step="2" value="{{ defaults.sector_size }}" required>
+            <span>Sector pixel size <small>Positive odd integer. The "inner" QR is always equivalent to 1 pixel.</small></span>
+            <input id="sector_size" type="number" min="3" step="2" value="{{ defaults.sector_size }}" required>
           </label>
         </section>
 
         <section class="field-group">
-          <h2>Near QR</h2>
+          <h2>Near-view QR</h2>
           <label class="field">
             <span>QR data</span>
             <input id="near_data" type="text" value="{{ defaults.near_data }}" required>
@@ -52,7 +52,7 @@
         </section>
 
         <section class="field-group">
-          <h2>Far QR</h2>
+          <h2>Far-view QR</h2>
           <label class="field">
             <span>QR data</span>
             <input id="far_data" type="text" value="{{ defaults.far_data }}" required>
@@ -96,7 +96,7 @@
           <div class="placeholder-mark">▦</div>
           <p>Your generated QR code will appear here.</p>
         </div>
-        <img id="qr-image" alt="Generated layered QR code" hidden>
+        <img id="qr-image" alt="Generated distance-based QR code" hidden>
       </div>
       <p id="status" class="status">Ready to generate.</p>
       <p id="versions" class="versions"></p>

@@ -117,9 +117,9 @@ DEFAULTS = {
     "near_data": "You are too close",
     "far_data": "You are too far",
     "near_ec": 1,
-    "far_ec": 2,
+    "far_ec": 1,
     "near_dark": 0.0,
-    "near_light": 0.8,
+    "near_light": 1.0,
     "far_dark": 0.0,
     "far_light": 1.0,
 }
