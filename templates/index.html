@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Distance-based QR generator</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="alternate icon" href="{{ url_for('static', filename='favicon.ico') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -19,9 +21,23 @@
         <section class="field-group">
           <h2>General</h2>
           <label class="field">
-            <span>Sector pixel size <small>Positive odd integer. The "inner" QR is always equivalent to 1 pixel.</small></span>
-            <input id="sector_size" type="number" min="3" step="2" value="{{ defaults.sector_size }}" required>
+            <span>Inner to outer QR size ratio <small>Positive odd integer.</small></span>
+            <input id="sector_size" type="number" min="1" step="2" value="{{ defaults.sector_size }}" required>
           </label>
+          <div class="scale-field">
+            <label for="scale_factor">PNG scaling</label>
+            <div class="scale-control">
+              <select id="scale_factor">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="4" selected>4×</option>
+                <option value="8">8×</option>
+                <option value="16">16×</option>
+              </select>
+              <output id="png_dimensions" aria-live="polite">— × — px</output>
+            </div>
+            <p class="field-hint">PNG dimensions update when you change the scale. SVG remains resolution-independent.</p>
+          </div>
         </section>
 
         <section class="field-group">
@@ -86,10 +102,13 @@
     <section class="preview">
       <div class="preview-heading">
         <div>
-          <!-- <p class="eyebrow">OUTPUT</p> -->
+          <p class="eyebrow">OUTPUT</p>
           <h2>Generated QR code</h2>
         </div>
-        <a id="download" class="download disabled" href="#" download="out_qr.png" aria-disabled="true">Download PNG ↓</a>
+        <div class="download-actions">
+          <a id="download-svg" class="download disabled" href="#" download="out_qr.svg" aria-disabled="true">Download SVG ↓</a>
+          <a id="download" class="download disabled" href="#" download="out_qr.png" aria-disabled="true">Download PNG ↓</a>
+        </div>
       </div>
       <div class="image-stage">
         <div id="placeholder" class="placeholder">

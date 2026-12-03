@@ -5,8 +5,12 @@ const placeholder = document.getElementById("placeholder");
 const errorBox = document.getElementById("error");
 const statusText = document.getElementById("status");
 const versionsText = document.getElementById("versions");
-const downloadLink = document.getElementById("download");
-let currentImageUrl = null;
+const downloadPngLink = document.getElementById("download");
+const downloadSvgLink = document.getElementById("download-svg");
+const scaleSelector = document.getElementById("scale_factor");
+const dimensionsOutput = document.getElementById("png_dimensions");
+let currentSvgUrl = null;
+let currentPngUrl = null;
 
 for (const id of ["near_dark", "near_light", "far_dark", "far_light"]) {
   const slider = document.getElementById(id);
@@ -22,6 +26,7 @@ form.addEventListener("submit", async (event) => {
 
   const settings = {
     sector_size: Number(document.getElementById("sector_size").value),
+    scale_factor: Number(scaleSelector.value),
     near_data: document.getElementById("near_data").value,
     far_data: document.getElementById("far_data").value,
     near_ec: Number(document.getElementById("near_ec").value),
@@ -49,27 +54,35 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify(settings),
     });
 
-    if (!response.ok) {
-      const problem = await response.json();
-      throw new Error(problem.error || "QR generation failed.");
-    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "QR generation failed.");
 
-    const blob = await response.blob();
-    const newUrl = URL.createObjectURL(blob);
-    if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
-    currentImageUrl = newUrl;
+    // Use the native-resolution vector SVG for the preview.
+    const svgBlob = new Blob([result.svg], { type: "image/svg+xml;charset=utf-8" });
+    const pngBlob = await (await fetch(`data:image/png;base64,${result.png}`)).blob();
+    const newSvgUrl = URL.createObjectURL(svgBlob);
+    const newPngUrl = URL.createObjectURL(pngBlob);
 
-    image.src = newUrl;
+    if (currentSvgUrl) URL.revokeObjectURL(currentSvgUrl);
+    if (currentPngUrl) URL.revokeObjectURL(currentPngUrl);
+    currentSvgUrl = newSvgUrl;
+    currentPngUrl = newPngUrl;
+
+    image.src = currentSvgUrl;
     image.hidden = false;
     placeholder.hidden = true;
-    downloadLink.href = newUrl;
-    downloadLink.classList.remove("disabled");
-    downloadLink.setAttribute("aria-disabled", "false");
 
-    const nearVersion = response.headers.get("X-Near-Version");
-    const farVersion = response.headers.get("X-Far-Version");
-    const finalVersion = response.headers.get("X-Final-Version");
-    versionsText.textContent = `Near-view QR version: ${nearVersion} · Far-view QR version: ${farVersion} · Shared final version: ${finalVersion}`;
+    downloadSvgLink.href = currentSvgUrl;
+    downloadPngLink.href = currentPngUrl;
+    for (const link of [downloadSvgLink, downloadPngLink]) {
+      link.classList.remove("disabled");
+      link.setAttribute("aria-disabled", "false");
+    }
+
+    dimensionsOutput.value = `${result.png_dimensions.width.toLocaleString()} × ${result.png_dimensions.height.toLocaleString()} px`;
+
+    const { near_version, far_version, final_version } = result.versions;
+    versionsText.textContent = `Near-view QR version: ${near_version} · Far-view QR version: ${far_version} · Shared final version: ${final_version}`;
     statusText.textContent = "QR code generated successfully.";
   } catch (error) {
     errorBox.textContent = error.message;
@@ -80,6 +93,10 @@ form.addEventListener("submit", async (event) => {
     generateButton.firstChild.textContent = "Regenerate ";
   }
 });
+
+// Regenerate the PNG when the output scale changes. The SVG preview remains
+// visually unchanged because it is generated at native vector resolution.
+scaleSelector.addEventListener("change", () => form.requestSubmit());
 
 // Generate the default QR code on the first page load.
 form.requestSubmit();

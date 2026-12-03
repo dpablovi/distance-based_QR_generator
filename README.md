@@ -1,52 +1,38 @@
 # Layered QR generator website
 
-A small local Flask website based on `qr_tool_V02.py`.
+A small Flask website for generating the layered near-/far-distance QR code.
 
-## Requirements
-
-- Python 3.9+
-- The packages listed in `requirements.txt`
-
-## Run it
-
-Open a terminal in this folder and run:
-
-### Windows
-
-```powershell
-py -m venv .venv
-.venv\Scripts\activate
-py -m pip install -r requirements.txt
-py app.py
-```
-
-### Linux / macOS
+## Run locally
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
 python app.py
 ```
 
-Then open **http://127.0.0.1:5000** in your browser.
+Open http://127.0.0.1:5000.
 
-The page generates the default QR code automatically on startup. Change the fields on the left and press **Regenerate** to update it. Use **Download PNG** to save the current result.
+## Deploy on Render
 
-## Notes
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
 
-- The original script's default values have been retained: sector size `5`, near data `You are too close`, far data `You are too far`, near EC `1` (L), far EC `2` (H), near dark/light `0`/`0.8`, and far dark/light `0`/`1`.
-- Error-correction values preserve the mapping in the original script: `0=M`, `1=L`, `2=H`, `3=Q`.
-- Sector size is validated as a positive odd integer.
-- The hard-coded Windows `sys.path` addition from the original script is intentionally omitted; install dependencies in the active Python environment instead.
-- This is intended to run locally on your computer. The generated image is created by the Python server and is not uploaded to a third-party service.
+## Output formats
 
+- **SVG:** A true vector rendering of the composited QR at native resolution, before PNG upscaling. The SVG preserves the far QR modules, the one-pixel near-layer centres, the configured greys and the three-sector margin.
+- **PNG:** The raster output can be downloaded at 1×, 2×, 4×, 8×, or 16× using nearest-neighbour interpolation. The default is 4×. The interface displays the resulting pixel dimensions and regenerates the PNG when the scale is changed.
+- **SVG:** Always remains at native vector resolution and is unaffected by the PNG scale setting.
+- The browser preview uses the SVG and displays it at a consistent responsive CSS size.
 
-## Deploy publicly on Render (free)
+## Favicon
 
-1. Push the contents of this folder to a GitHub repository (a private repository is fine).
-2. In Render, choose **New → Web Service** and connect that repository.
-3. Set **Language** to `Python 3`, **Build Command** to `pip install -r requirements.txt`, and **Start Command** to `gunicorn app:app --bind 0.0.0.0:$PORT`.
-4. Select the **Free** instance type and deploy. Render will provide an `https://<service-name>.onrender.com` address.
+The favicon files are in `static/` and are referenced from `templates/index.html`:
 
-Free Render web services sleep after 15 minutes without inbound traffic and typically take about a minute to wake on the next visit. Their filesystem is ephemeral; this app does not need persistent storage because generated QR images are returned directly to the browser.
+- `favicon.svg` for modern browsers
+- `favicon.ico` as a fallback
+
+To use a different icon, replace these files while keeping the same filenames, or update the corresponding `<link rel="icon">` elements in the HTML template.
+
+After changing files, commit and push them to GitHub. Render will redeploy the service if automatic deploys are enabled. If the old favicon remains visible, hard-refresh the page or clear the browser's favicon cache.
